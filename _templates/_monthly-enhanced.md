@@ -138,7 +138,7 @@ for (const link of weekLinks) {
 
 ## Monthly Goals
 
-#### 🕴️ [[00-Anchor]]
+#### 🕴️ [[00-FirstHarbor]]
 - [ ] 
 -  Development:
 	- [ ] 

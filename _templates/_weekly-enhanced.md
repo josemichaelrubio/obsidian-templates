@@ -47,7 +47,7 @@ tR += `[${dailyGoals.join(', ')}]`;
 | **Saturday**  | [[06-ROUTINES/Daily/<% moment(tp.file.title, "YYYY-[W]WW").startOf('week').add(6, 'days').format("YYYY-MM-DD") %>]] |
 
 ## Weekly Goals
-#### 🕴️ [[00-Anchor]]
+#### 🕴️ [[00-FirstHarbor]]
 - [ ] 
 -  Development:
 	- [ ] 
