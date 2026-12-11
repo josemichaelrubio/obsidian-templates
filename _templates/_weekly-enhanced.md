@@ -1,5 +1,16 @@
+<%*
+const W = moment(tp.file.title, 'gggg-[W]ww');
+const ws = W.clone().startOf('week'), we = W.clone().endOf('week'), mid = ws.clone().add(3, 'days');
+const months = [...new Set([ws.format('YYYY-MM'), we.format('YYYY-MM')])];
+const quarters = [...new Set([ws.format('YYYY-[Q]Q'), we.format('YYYY-[Q]Q')])];
+const M = mid.format('YYYY-MM'), Q = mid.format('YYYY-[Q]Q'), Y = mid.format('YYYY');
+const prevW = ws.clone().subtract(1, 'week').format('gggg-[W]ww');
+const nextW = ws.clone().add(1, 'week').format('gggg-[W]ww');
+const D = (i) => ws.clone().add(i, 'days');
+const R = '06-ROUTINES/';
+-%>
 ---
-date: <% moment(tp.file.title, "YYYY-[W]WW").startOf('week').format("YYYY-MM-DD") %>
+date: <% ws.format('YYYY-MM-DD') %>
 tags:
   - weekly
   - Routine
@@ -8,62 +19,36 @@ related:
   - "[[00-Weekly]]"
 goal-type: weekly
 goal-horizon: 1-week
-parent-goals: <%*
-// Auto-link to monthly note that contains this week
-const weekDate = moment(tp.file.title, "YYYY-[W]WW");
-const monthlyNote = weekDate.format("YYYY-MM");
-tR += `["[[06-ROUTINES/Monthly/${monthlyNote}]]"]`;
-%>
-child-goals: <%*
-// Auto-generate child-goals for daily notes in this week
-const weekStart = moment(tp.file.title, "YYYY-[W]WW").startOf('week');
-const dailyGoals = [];
-for (let i = 0; i < 7; i++) {
-    const dayMoment = weekStart.clone().add(i, 'days');
-    dailyGoals.push(`"[[06-ROUTINES/Daily/${dayMoment.format("YYYY-MM-DD")}]]"`);
-}
-tR += `[${dailyGoals.join(', ')}]`;
-%>
+parent-goals: [<% months.map(m => `"[[${R}Monthly/${m}]]"`).join(', ') %>]
+child-goals: [<% [0,1,2,3,4,5,6].map(i => `"[[${R}Daily/${D(i).format('YYYY-MM-DD')}]]"`).join(', ') %>]
+completion-status: ""
 ---
-# Weekly Notes - Week <% moment(tp.file.title, "YYYY-[W]WW").format("WW, YYYY") %>
+# Week <% W.format('ww, gggg') %> · <% ws.format('MMM D') %> – <% we.format('MMM D') %>
 
-## References
-### This Month
-[[06-ROUTINES/Monthly/<% moment(tp.file.title, "YYYY-[W]WW").format("YYYY-MM") %>]]
-### Last Week
-[[06-ROUTINES/Weekly/<% moment(tp.file.title, "YYYY-[W]WW").subtract(1, 'weeks').format("YYYY-[W]WW") %>]]
-### Next Week
-[[06-ROUTINES/Weekly/<% moment(tp.file.title, "YYYY-[W]WW").add(1, 'weeks').format("YYYY-[W]WW") %>]]
-### Days:
+| ⬆️ Month | ◀️ Last week | ▶️ Next week |
+| --- | --- | --- |
+| [[<% R %>Monthly/<% M %>]] | [[<% R %>Weekly/<% prevW %>]] | [[<% R %>Weekly/<% nextW %>]] |
 
-| Day           | Note                                                                                                                |
-| :------------ | :------------------------------------------------------------------------------------------------------------------ |
-| **Sunday**    | [[06-ROUTINES/Daily/<% moment(tp.file.title, "YYYY-[W]WW").startOf('week').format("YYYY-MM-DD") %>]]                |
-| **Monday**    | [[06-ROUTINES/Daily/<% moment(tp.file.title, "YYYY-[W]WW").startOf('week').add(1, 'days').format("YYYY-MM-DD") %>]] |
-| **Tuesday**   | [[06-ROUTINES/Daily/<% moment(tp.file.title, "YYYY-[W]WW").startOf('week').add(2, 'days').format("YYYY-MM-DD") %>]] |
-| **Wednesday** | [[06-ROUTINES/Daily/<% moment(tp.file.title, "YYYY-[W]WW").startOf('week').add(3, 'days').format("YYYY-MM-DD") %>]] |
-| **Thursday**  | [[06-ROUTINES/Daily/<% moment(tp.file.title, "YYYY-[W]WW").startOf('week').add(4, 'days').format("YYYY-MM-DD") %>]] |
-| **Friday**    | [[06-ROUTINES/Daily/<% moment(tp.file.title, "YYYY-[W]WW").startOf('week').add(5, 'days').format("YYYY-MM-DD") %>]] |
-| **Saturday**  | [[06-ROUTINES/Daily/<% moment(tp.file.title, "YYYY-[W]WW").startOf('week').add(6, 'days').format("YYYY-MM-DD") %>]] |
+> [!abstract] Building on
+> **<% Y %>:** `= [[<% R %>Yearly/<% Y %>]].theme` → **<% Q %>:** `= [[<% R %>Quarterly/<% Q %>]].theme` → **<% mid.format('MMMM') %>:** `= [[<% R %>Monthly/<% M %>]].theme`
+
+## Theme
+theme:: 
 
 ## Weekly Goals
 #### 🕴️ [[00-FirstHarbor]]
 - [ ] 
--  Development:
+- Development:
 	- [ ] 
 - Funding:
 	- [ ] 
 #### 🎯 Career & Professional
 - [ ] 
-- [[00-MOC-CAREER|00-Career]]:
-	- [ ] 
-	- [[00-JOB HUNT 2026]]
-		- [ ] 
 - [[00-MCCS]]:
 	- [ ] 
 #### 💪 [[00-MEDICAL]] & [[00-FITNESS]]
 - [ ] 
-- [[04-Current Training Program]]/ [[02-USAPL NATIONALS]]:
+- [[04-Current Training Program]] / [[02-USAPL NATIONALS]]:
 	- [ ] 
 #### 💍 Relationships & Personal: [[00-Social]]
 - [ ] 
@@ -75,84 +60,62 @@ tR += `[${dailyGoals.join(', ')}]`;
 	- [ ] 
 #### 🧠 Learning & Growth
 - [ ] 
-- [[00-MSAI]]
+- [[00-MSAI]]:
 	- [ ] 
 #### 💰 Financial & Security
 - [ ] 
+#### 🎨 Creative & Passion Projects
+- [ ] 
+- [[00-UBUNTU]]:
+	- [ ] 
 #### Other
 - [ ] 
-## Big Picture Tasks
-### <% moment(tp.file.title, "YYYY-[W]WW").format("MMMM YYYY") %> Goals:
-> [!info]- Monthly Goals
-> ```dataview
-> TASK
-> FROM "06-ROUTINES/Monthly"
-> WHERE contains(file.name, "<% moment(tp.file.title, "YYYY-[W]WW").format("YYYY-MM") %>")
->   AND !completed
-> SORT priority DESC, text ASC
-> ```
 
-### <% moment(tp.file.title, "YYYY-[W]WW").format("YYYY-[Q]Q") %> Goals:
-
-> [!info]- Quarterly Goals
-> ```dataview
-> TASK
-> FROM "06-ROUTINES/Quarterly"
-> WHERE contains(file.name, "<% moment(tp.file.title, "YYYY-[W]WW").format("YYYY-[Q]Q") %>")
-> AND !completed
-> SORT priority DESC, text ASC
-> ```
-
-## Project Tasks
+## Goals in Play
+*Live from other notes: last week's leftovers, then month & quarter goals. Checking one off here checks it off where it was written.*
 ```tasks
-not done
-(path includes 01-PROJECTS) OR (path includes 02-AREAS)
-(due after <% moment(tp.file.title, "YYYY-[W]WW").startOf('week').subtract(1, 'days').format("YYYY-MM-DD") %>) AND (due before <% moment(tp.file.title, "YYYY-[W]WW").endOf('week').add(1, 'days').format("YYYY-MM-DD") %>)
-sort by priority reverse
-limit 10
+preset goal_view
+<% months.map(m => `(path includes ${R}Monthly/${m}.md)`).concat(quarters.map(q => `(path includes ${R}Quarterly/${q}.md)`)).concat([`(path includes ${R}Weekly/${prevW}.md)`, `((due after 2026-11-28) AND (due before ${we.clone().add(1, 'day').format('YYYY-MM-DD')}))`]).join(' OR ') %>
 ```
 
-## Recent Activity
+> [!success]- ✅ Done this week (everything checked off anywhere)
+> ```tasks
+> preset done_view
+> (done after <% ws.clone().subtract(1, 'day').format('YYYY-MM-DD') %>) AND (done before <% we.clone().add(1, 'day').format('YYYY-MM-DD') %>)
+> ```
 
-### Goal Completion Trend of the Previous 6 weeks
+## Days
+| Day | Note |
+| :-- | :--- |
+<% [0,1,2,3,4,5,6].map(i => `| **${D(i).format('dddd')}** | [[${R}Daily/${D(i).format('YYYY-MM-DD')}]] |`).join('\n') %>
+
+### Last 6 weeks
 ```dataview
-TABLE 
-    file.link AS "Week",
-    length(filter(file.tasks, (t) => t.completed)) + " / " + length(file.tasks) AS "Tasks",
-    choice(length(file.tasks) > 0, 
-        round((length(filter(file.tasks, (t) => t.completed)) / length(file.tasks)) * 100, 0) + "%", 
-        "No goals") AS "Completion %"
+TABLE WITHOUT ID file.link AS "Week", theme AS "Theme",
+  length(filter(file.tasks, (t) => t.completed AND t.text != "")) + " / " + length(filter(file.tasks, (t) => t.text != "")) AS "Goals",
+  choice(length(filter(file.tasks, (t) => t.text != "")) > 0, round(100 * length(filter(file.tasks, (t) => t.completed AND t.text != "")) / length(filter(file.tasks, (t) => t.text != ""))) + "%", "–") AS "Done"
 FROM "06-ROUTINES/Weekly"
-WHERE file.name != "00-Weekly" AND !contains(file.folder, "ARCHIVE")
-SORT file.name DESC
-LIMIT 6
-```
-
-### Recent [[00-PROJECTS]] Activity
-```dataview
-TABLE file.mtime as "Last Updated" 
-FROM "01-PROJECTS" 
-WHERE !contains(file.folder, "ARCHIVE") 
-  AND !contains(file.folder, "COMPLETED") 
-  AND file.name != "00-PROJECTS" 
-  AND file.mtime >= date(<% moment(tp.file.title, "YYYY-[W]WW").startOf('week').format("YYYY-MM-DD") %>) 
-  AND file.mtime < date(<% moment(tp.file.title, "YYYY-[W]WW").startOf('week').add(7, 'days').format("YYYY-MM-DD") %>) 
-SORT file.mtime DESC
-```
-### Recent [[00-AREAS]] Activity
-```dataview 
-TABLE file.mtime as "Last Updated" 
-FROM "02-AREAS" 
-WHERE !contains(file.folder, "ARCHIVE") 
-  AND !contains(file.folder, "COMPLETED") 
-  AND file.name != "00-AREAS" 
-  AND file.mtime >= date(<% moment(tp.file.title, "YYYY-[W]WW").startOf('week').format("YYYY-MM-DD") %>) 
-  AND file.mtime < date(<% moment(tp.file.title, "YYYY-[W]WW").startOf('week').add(7, 'days').format("YYYY-MM-DD") %>) 
-SORT file.mtime DESC
+WHERE date AND date <= date(<% ws.format('YYYY-MM-DD') %>) AND date > date(<% ws.clone().subtract(6, 'weeks').format('YYYY-MM-DD') %>)
+SORT date DESC
 ```
 
 ## Notes
 - 
 
+### Captured this week
+```dataview
+TABLE WITHOUT ID file.link AS "Note", file.folder AS "Where", file.cday AS "Created"
+FROM ""
+WHERE file.cday >= date(<% ws.format('YYYY-MM-DD') %>) AND file.cday <= date(<% we.format('YYYY-MM-DD') %>)
+  AND !startswith(file.path, "06-ROUTINES") AND !startswith(file.path, "97-ARCHIVES") AND !startswith(file.path, "99-META")
+  AND !startswith(file.path, "96-CLAUDE") AND !startswith(file.path, "95-GEMINI") AND file.folder != ""
+SORT file.ctime ASC
+```
+
+## Weekly Review
 ### Mind Dump
+- 
+
+### Review
+*Written with Claude on review day (/review-week). Your Mind Dump above stays yours.*
 - 

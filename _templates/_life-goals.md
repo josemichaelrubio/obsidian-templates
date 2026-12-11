@@ -33,7 +33,7 @@ goal-horizon: lifetime
 ## Supporting 5-Year Goals
 ```dataview
 LIST
-FROM "06-ROUTINES/5 Year"
+FROM "06-ROUTINES/5-Year"
 WHERE contains(parent-goals, this.file.link)
 ```
 
@@ -56,10 +56,9 @@ WHERE contains(parent-goals, this.file.link)
 ## Annual Reviews
 ```dataview
 TABLE 
-    goal-progress as "Progress",
-    key-milestone as "Key Milestone"
-FROM "06-ROUTINES/Yearly"
-WHERE contains(parent-goals, this.file.link)
+    theme AS "Theme",
+    completion-status AS "Completion"
+FROM [[]] AND "06-ROUTINES/Yearly"
 SORT date DESC
 LIMIT 5
 ```

@@ -1,5 +1,15 @@
+<%*
+const Qm = moment(tp.file.title, 'YYYY-[Q]Q');
+const qs = Qm.clone().startOf('quarter'), qe = Qm.clone().endOf('quarter');
+const Y = Qm.format('YYYY');
+const prevQ = qs.clone().subtract(1, 'quarter').format('YYYY-[Q]Q'), nextQ = qs.clone().add(1, 'quarter').format('YYYY-[Q]Q');
+const months = [0, 1, 2].map(i => qs.clone().add(i, 'months').format('YYYY-MM'));
+const projects = app.vault.getMarkdownFiles().filter(f => /^01-PROJECTS\/[^/]+\/00-[^/]+\.md$/.test(f.path) && !/^01-PROJECTS\/0\d-/.test(f.path)).map(f => `"[[${f.basename}]]"`);
+const fy = Math.floor((Number(Y) - 2025) / 5) * 5 + 2025, FIVE = `${fy}-${fy + 4}`;
+const R = '06-ROUTINES/';
+-%>
 ---
-date: <% moment(tp.file.title, "YYYY-[Q]Q").startOf('quarter').format("YYYY-MM-DD") %>
+date: <% qs.format('YYYY-MM-DD') %>
 tags:
   - quarterly
   - Routine
@@ -8,119 +18,37 @@ related:
   - "[[00-Quarterly]]"
 goal-type: quarterly
 goal-horizon: 3-months
-parent-goals: <%*
-// Auto-link to yearly plan for this quarter
-const quarterForParent = moment(tp.file.title, "YYYY-[Q]Q");
-const parentYear = quarterForParent.year();
-tR += `["[[06-ROUTINES/Yearly/${parentYear}]]"]`;
-%>
-child-goals: <%*
-// Auto-generate child-goals for monthly notes in this quarter
-const quarterForChildren = moment(tp.file.title, "YYYY-[Q]Q");
-const childYear = quarterForChildren.year();
-const childQuarterNumber = quarterForChildren.quarter();
-const startMonth = (childQuarterNumber - 1) * 3; // 0, 3, 6, 9 (0-indexed)
-const monthlyGoals = [];
-for (let i = 0; i < 3; i++) {
-    const monthIndex = startMonth + i;
-    const monthMoment = moment().year(childYear).month(monthIndex);
-    monthlyGoals.push(`"[[06-ROUTINES/Monthly/${monthMoment.format("YYYY-MM")}]]"`);
-}
-tR += `[${monthlyGoals.join(', ')}]`;
-%>
-primary-goals: ""
-key-projects: <%*
-// Auto-link to active projects starting with 00-
-const fs = require('fs');
-const path = require('path');
-const projectsPath = path.join(app.vault.adapter.basePath, '01-PROJECTS');
-const activeProjects = [];
-
-try {
-    const files = fs.readdirSync(projectsPath, { withFileTypes: true });
-    for (const file of files) {
-        if (file.isFile() && file.name.startsWith('00-') && file.name.endsWith('.md')) {
-            const projectName = file.name.replace('.md', '');
-            activeProjects.push(`"[[01-PROJECTS/${projectName}]]"`);
-        }
-    }
-} catch (error) {
-    // Fallback if directory reading fails
-}
-
-tR += activeProjects.length > 0 ? `[${activeProjects.join(', ')}]` : '[]';
-%>
+parent-goals: ["[[<% R %>Yearly/<% Y %>]]"]
+child-goals: [<% months.map(m => `"[[${R}Monthly/${m}]]"`).join(', ') %>]
+key-projects: [<% projects.join(', ') %>]
 completion-status: ""
 ---
-# <% moment(tp.file.title, "YYYY-[Q]Q").format("[Q]Q YYYY") %> Quarterly Plan
+# <% Qm.format('[Q]Q YYYY') %> · <% qs.format('MMM') %> – <% qe.format('MMM') %>
 
-## References
+| ⬆️ Year | ◀️ Last quarter | ▶️ Next quarter |
+| --- | --- | --- |
+| [[<% R %>Yearly/<% Y %>]] | [[<% R %>Quarterly/<% prevQ %>]] | [[<% R %>Quarterly/<% nextQ %>]] |
 
-### This Year
-[[06-ROUTINES/Yearly/<% moment(tp.file.title, "YYYY-[Q]Q").format("YYYY") %>]]
+> [!abstract] Building on
+> **<% FIVE %>:** `= [[<% R %>5-Year/<% FIVE %>]].theme` → **<% Y %>:** `= [[<% R %>Yearly/<% Y %>]].theme`
 
-### Last Quarter
-[[06-ROUTINES/Quarterly/<% moment(tp.file.title, "YYYY-[Q]Q").subtract(1, 'quarters').format("YYYY-[Q]Q") %>]]
-
-### Next Quarter
-[[06-ROUTINES/Quarterly/<% moment(tp.file.title, "YYYY-[Q]Q").add(1, 'quarters').format("YYYY-[Q]Q") %>]]
-
-## Monthly Breakdown
-```dataview
-TABLE 
-    length(filter(file.tasks, (t) => t.completed)) + " / " + length(file.tasks) AS "Goals",
-    choice(length(file.tasks) > 0, 
-        round((length(filter(file.tasks, (t) => t.completed)) / length(file.tasks)) * 100, 0) + "%", 
-        "No goals") AS "Completion %"
-FROM "06-ROUTINES/Monthly"
-WHERE contains(parent-goals, this.file.link) 
-  AND !contains(file.folder, "ARCHIVE")
-SORT file.name ASC
-```
-
-## Monthly Tracker
-| Months this Quarter |
-| :------------------ |
-<%*
-const quarter = moment(tp.file.title, "YYYY-[Q]Q");
-const year = quarter.year();
-const tableQuarterNumber = quarter.quarter();
-const tableStartMonth = (tableQuarterNumber - 1) * 3;
-
-function generateMonthLink(year, month) {
-  const monthMoment = moment().year(year).month(month);
-  return `[[06-ROUTINES/Monthly/${monthMoment.format("YYYY-MM")}]]`;
-}
-
-for(let i = 0; i < 3; i++){
-  const monthIndex = tableStartMonth + i;
-  tR += `| ${generateMonthLink(year, monthIndex)} |\n`;
-}
-%>
-
-## Quarterly Theme
-*What's the main focus for this quarter?*
-- 
+## Theme
+theme:: 
 
 ## Quarterly Goals
-
 #### 🕴️ [[00-FirstHarbor]]
 - [ ] 
--  Development:
+- Development:
 	- [ ] 
 - Funding:
 	- [ ] 
 #### 🎯 Career & Professional
 - [ ] 
-- [[00-MOC-CAREER|00-Career]]:
-	- [ ] 
-	- [[00-JOB HUNT 2026]]
-		- [ ] 
 - [[00-MCCS]]:
 	- [ ] 
 #### 💪 [[00-MEDICAL]] & [[00-FITNESS]]
 - [ ] 
-- [[04-Current Training Program]]/ [[02-USAPL NATIONALS]]:
+- [[04-Current Training Program]] / [[02-USAPL NATIONALS]]:
 	- [ ] 
 #### 💍 Relationships & Personal: [[00-Social]]
 - [ ] 
@@ -132,78 +60,58 @@ for(let i = 0; i < 3; i++){
 	- [ ] 
 #### 🧠 Learning & Growth
 - [ ] 
-- [[00-MSAI]]
+- [[00-MSAI]]:
 	- [ ] 
 #### 💰 Financial & Security
 - [ ] 
+#### 🎨 Creative & Passion Projects
+- [ ] 
+- [[00-UBUNTU]]:
+	- [ ] 
 #### Other
 - [ ] 
-## Big Picture Tasks
 
-### <% moment(tp.file.title, "YYYY-[Q]Q").format("YYYY") %> Goals:
-> [!info]- Yearly Goals
-> ```dataview
-> TASK
-> FROM "06-ROUTINES/Yearly"
-> WHERE contains(file.name, "<% moment(tp.file.title, "YYYY-[Q]Q").format("YYYY") %>")
->   AND !completed
-> SORT priority DESC, text ASC
+## Goals in Play
+*Live from other notes: last quarter's leftovers, then year goals. Checking one off here checks it off where it was written.*
+```tasks
+preset goal_view
+(path includes <% R %>Yearly/<% Y %>.md) OR (path includes <% R %>Quarterly/<% prevQ %>.md) OR ((due after 2026-11-28) AND (due before <% qe.clone().add(1, 'day').format('YYYY-MM-DD') %>))
+```
+
+> [!success]- ✅ Done this quarter (everything checked off anywhere)
+> ```tasks
+> preset done_view
+> done in <% Qm.format('YYYY-[Q]Q') %>
 > ```
 
-## Project Tasks
-```tasks
-not done
-(path includes 01-PROJECTS) OR (path includes 02-AREAS)
-(due after <% moment(tp.file.title, "YYYY-[Q]Q").startOf('quarter').subtract(1, 'days').format("YYYY-MM-DD") %>) AND (due before <% moment(tp.file.title, "YYYY-[Q]Q").endOf('quarter').add(1, 'days').format("YYYY-MM-DD") %>)
-sort by priority reverse
-limit 20
-```
-
-## Recent Activity
-
-### Goal Completion Trend of Previous Quarters
+## Months
 ```dataview
-TABLE 
-    file.link AS "Quarter",
-    length(filter(file.tasks, (t) => t.completed)) + " / " + length(file.tasks) AS "Tasks",
-    choice(length(file.tasks) > 0, 
-        round((length(filter(file.tasks, (t) => t.completed)) / length(file.tasks)) * 100, 0) + "%", 
-        "No goals") AS "Completion %"
-FROM "06-ROUTINES/Quarterly"
-WHERE file.name != "00-Quarterly" 
-  AND !contains(file.folder, "ARCHIVE")
-SORT file.name DESC
-LIMIT 4
-```
-
-### Recent [[00-PROJECTS]] Activity
-```dataview
-TABLE file.mtime as "Last Updated" 
-FROM "01-PROJECTS" 
-WHERE !contains(file.folder, "ARCHIVE") 
-  AND !contains(file.folder, "COMPLETED") 
-  AND file.name != "00-PROJECTS" 
-  AND file.mtime >= date(<% moment(tp.file.title, "YYYY-[Q]Q").startOf('quarter').format("YYYY-MM-DD") %>) 
-  AND file.mtime < date(<% moment(tp.file.title, "YYYY-[Q]Q").endOf('quarter').add(1, 'days').format("YYYY-MM-DD") %>) 
-SORT file.mtime DESC
-```
-
-### Recent [[00-AREAS]] Activity
-```dataview 
-TABLE file.mtime as "Last Updated" 
-FROM "02-AREAS" 
-WHERE !contains(file.folder, "ARCHIVE") 
-  AND !contains(file.folder, "COMPLETED") 
-  AND file.name != "00-AREAS" 
-  AND file.mtime >= date(<% moment(tp.file.title, "YYYY-[Q]Q").startOf('quarter').format("YYYY-MM-DD") %>) 
-  AND file.mtime < date(<% moment(tp.file.title, "YYYY-[Q]Q").endOf('quarter').add(1, 'days').format("YYYY-MM-DD") %>) 
-SORT file.mtime DESC
+TABLE WITHOUT ID file.link AS "Month", theme AS "Theme",
+  length(filter(file.tasks, (t) => t.completed AND t.text != "")) + " / " + length(filter(file.tasks, (t) => t.text != "")) AS "Goals",
+  choice(length(filter(file.tasks, (t) => t.text != "")) > 0, round(100 * length(filter(file.tasks, (t) => t.completed AND t.text != "")) / length(filter(file.tasks, (t) => t.text != ""))) + "%", "–") AS "Done"
+FROM "06-ROUTINES/Monthly"
+WHERE date AND date >= date(<% qs.format('YYYY-MM-DD') %>) AND date <= date(<% qe.format('YYYY-MM-DD') %>)
+SORT date ASC
 ```
 
 ## Notes
 - 
 
-## Quarterly Review
+### Captured this quarter
+```dataview
+TABLE WITHOUT ID key AS "Folder", length(rows) AS "New notes"
+FROM ""
+WHERE file.cday >= date(<% qs.format('YYYY-MM-DD') %>) AND file.cday <= date(<% qe.format('YYYY-MM-DD') %>)
+  AND !startswith(file.path, "06-ROUTINES") AND !startswith(file.path, "97-ARCHIVES") AND !startswith(file.path, "99-META")
+  AND !startswith(file.path, "96-CLAUDE") AND !startswith(file.path, "95-GEMINI") AND file.folder != ""
+GROUP BY split(file.folder, "/")[0]
+SORT length(rows) DESC
+```
 
+## Quarterly Review
 ### Mind Dump
+- 
+
+### Review
+*Written with Claude on review day (/review-quarter). Your Mind Dump above stays yours.*
 - 

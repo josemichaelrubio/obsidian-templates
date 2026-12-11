@@ -1,169 +1,101 @@
+<%*
+const mm = tp.file.title.match(/(\d{4})-(\d{4})/);
+const s = mm ? Number(mm[1]) : moment().year(), e = mm ? Number(mm[2]) : s + 4;
+const years = []; for (let y = s; y <= e; y++) years.push(y);
+const prev5 = `${s - 5}-${s - 1}`, next5 = `${e + 1}-${e + 5}`;
+const R = '06-ROUTINES/';
+-%>
 ---
-date: <% tp.date.now("YYYY-MM-DD") %>
+date: <% s %>-01-01
 tags:
   - 5-year
   - long-term
   - planning
 related:
-  - "[[00-5Year]]"
+  - "[[00-5YEAR]]"
 goal-type: strategic
 goal-horizon: 5-year
-parent-goals: []
-child-goals: <%*
-// Auto-generate child-goals for yearly notes in this 5-year range
-const childTitle = tp.file.title;
-const childMatch = childTitle.match(/(\d{4})-(\d{4})/);
-if (childMatch) {
-    const startYear = parseInt(childMatch[1]);
-    const endYear = parseInt(childMatch[2]);
-    const yearlyGoals = [];
-    for (let year = startYear; year <= endYear; year++) {
-        yearlyGoals.push(`"[[06-ROUTINES/Yearly/${year}]]"`);
-    }
-    tR += `[${yearlyGoals.join(', ')}]`;
-} else {
-    tR += '[]';
-}
-%>
+parent-goals: ["[[<% R %>Life/00-Life]]"]
+child-goals: [<% years.map(y => `"[[${R}Yearly/${y}]]"`).join(', ') %>]
+completion-status: ""
 ---
-# 5-Year Plan: <% tp.file.title %>
+# <% s %>–<% e %>
 
-## References
+| ⬆️ Life | ◀️ Previous 5 years | ▶️ Next 5 years |
+| --- | --- | --- |
+| [[<% R %>Life/00-Life]] | [[<% R %>5-Year/<% prev5 %>]] | [[<% R %>5-Year/<% next5 %>]] |
 
-### Life Goals
-[[06-ROUTINES/Life/00-Life Goals]]
+> [!quote]- Definite Statement
+> ![[00-DEFINITE STATEMENT#Definite Statement]]
 
-### Previous 5-Year
-<%*
-const prevTitle = tp.file.title;
-const prevMatch = prevTitle.match(/(\d{4})-(\d{4})/);
-if (prevMatch) {
-    const startYear = parseInt(prevMatch[1]);
-    const prevStart = startYear - 5;
-    const prevEnd = startYear - 1;
-    tR += `[[06-ROUTINES/5-Year/${prevStart}-${prevEnd}]]`;
-} else {
-    tR += '[[06-ROUTINES/5-Year/]]';
-}
-%>
+> [!abstract]- Life Goals
+> ![[00-Life#Goals]]
 
-### Next 5-Year
-<%*
-const nextTitle = tp.file.title;
-const nextMatch = nextTitle.match(/(\d{4})-(\d{4})/);
-if (nextMatch) {
-    const endYear = parseInt(nextMatch[2]);
-    const nextStart = endYear + 1;
-    const nextEnd = endYear + 5;
-    tR += `[[06-ROUTINES/5-Year/${nextStart}-${nextEnd}]]`;
-} else {
-    tR += '[[06-ROUTINES/5-Year/]]';
-}
-%>
+## Theme
+theme:: 
 
-## Yearly Breakdown
-```dataview
-TABLE 
-    length(filter(file.tasks, (t) => t.completed)) + " / " + length(file.tasks) AS "Goals",
-    choice(length(file.tasks) > 0, 
-        round((length(filter(file.tasks, (t) => t.completed)) / length(file.tasks)) * 100, 0) + "%", 
-        "No goals") AS "Completion %"
-FROM "06-ROUTINES/Yearly"
-WHERE contains(parent-goals, this.file.link) 
-  AND !contains(file.folder, "ARCHIVE")
-SORT file.name ASC
+## 5-Year Goals
+#### 🕴️ [[00-FirstHarbor]]
+- [ ] 
+- Development:
+	- [ ] 
+- Funding:
+	- [ ] 
+#### 🎯 Career & Professional
+- [ ] 
+- [[00-MCCS]]:
+	- [ ] 
+#### 💪 [[00-MEDICAL]] & [[00-FITNESS]]
+- [ ] 
+- [[04-Current Training Program]] / [[02-USAPL NATIONALS]]:
+	- [ ] 
+#### 💍 Relationships & Personal: [[00-Social]]
+- [ ] 
+- [[Victoria Owens Rubio]]:
+	- [ ] 
+- Family:
+	- [ ] 
+- Friends:
+	- [ ] 
+#### 🧠 Learning & Growth
+- [ ] 
+- [[00-MSAI]]:
+	- [ ] 
+#### 💰 Financial & Security
+- [ ] 
+#### 🎨 Creative & Passion Projects
+- [ ] 
+- [[00-UBUNTU]]:
+	- [ ] 
+#### Other
+- [ ] 
+## Goals in Play
+*Live from other notes: life goals and the last 5-year plan's leftovers. Checking one off here checks it off where it was written.*
+```tasks
+preset goal_view
+(path includes <% R %>Life/) OR (path includes <% R %>5-Year/<% prev5 %>.md)
 ```
 
-## Yearly Tracker
-| Years this 5-Year |
-| :---------------- |
-<%*
-const trackerTitle = tp.file.title;
-const trackerMatch = trackerTitle.match(/(\d{4})-(\d{4})/);
-if (trackerMatch) {
-    const startYear = parseInt(trackerMatch[1]);
-    const endYear = parseInt(trackerMatch[2]);
-    for (let year = startYear; year <= endYear; year++) {
-        tR += `| [[06-ROUTINES/Yearly/${year}]] |\n`;
-    }
-} else {
-    tR += '| No years found |\n';
-}
-%>
-
-## 5-Year Theme
-*What's the main focus for this 5-year period?*
-- 
-
-## Strategic Focus Areas
-
-### 1. 
-**Target Outcome:** 
-**Why Important:** 
-**Success Metrics:** 
-**Tasks:**
-- [ ] 
-
-### 2. 
-**Target Outcome:** 
-**Why Important:** 
-**Success Metrics:** 
-**Tasks:**
-- [ ] 
-
-### 3. 
-**Target Outcome:** 
-**Why Important:** 
-**Success Metrics:** 
-**Tasks:**
-- [ ] 
-
-### 4. 
-**Target Outcome:** 
-**Why Important:** 
-**Success Metrics:** 
-**Tasks:**
-- [ ] 
-
-### 5. 
-**Target Outcome:** 
-**Why Important:** 
-**Success Metrics:** 
-**Tasks:**
-- [ ] 
-
-## Big Picture Tasks
-
-### Life Goals:
-> [!info]- Life Goals
-> ```dataview
-> TASK
-> FROM "06-ROUTINES/Life"
-> WHERE !completed
-> SORT priority DESC, text ASC
+> [!success]- ✅ Done in these 5 years (everything checked off anywhere)
+> ```tasks
+> preset done_view
+> (done after <% s - 1 %>-12-31) AND (done before <% e + 1 %>-01-01)
 > ```
 
-## Recent Activity
-
-### Goal Completion Trend of Years in This 5-Year
+## Years
 ```dataview
-TABLE 
-    file.link AS "Year",
-    length(filter(file.tasks, (t) => t.completed)) + " / " + length(file.tasks) AS "Tasks",
-    choice(length(file.tasks) > 0, 
-        round((length(filter(file.tasks, (t) => t.completed)) / length(file.tasks)) * 100, 0) + "%", 
-        "No goals") AS "Completion %"
+TABLE WITHOUT ID file.link AS "Year", theme AS "Theme",
+  length(filter(file.tasks, (t) => t.completed AND t.text != "")) + " / " + length(filter(file.tasks, (t) => t.text != "")) AS "Goals",
+  choice(length(filter(file.tasks, (t) => t.text != "")) > 0, round(100 * length(filter(file.tasks, (t) => t.completed AND t.text != "")) / length(filter(file.tasks, (t) => t.text != ""))) + "%", "–") AS "Done"
 FROM "06-ROUTINES/Yearly"
-WHERE contains(parent-goals, this.file.link) 
-  AND !contains(file.folder, "ARCHIVE")
-SORT file.name ASC
+WHERE date AND date >= date(<% s %>-01-01) AND date <= date(<% e %>-12-31)
+SORT date ASC
 ```
 
 ## Notes
 - 
 
 ## 5-Year Review
-
 ### Mind Dump
 - 
 
@@ -174,4 +106,8 @@ SORT file.name ASC
 - 
 
 ### Lessons Learned
--
+- 
+
+### Review
+*Written with Claude at the end of the period (/review-year covers the 5-year check-in).*
+- 

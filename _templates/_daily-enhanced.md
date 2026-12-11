@@ -8,97 +8,49 @@ related:
   - "[[00-Daily]]"
 goal-type: daily
 goal-horizon: 1-day
-parent-goals: <%*
-// Auto-link to weekly note that contains this day
-const dailyDate = moment(tp.file.title, "YYYY-MM-DD");
-const weeklyNote = dailyDate.format("YYYY-[W]WW");
-tR += `["[[06-ROUTINES/Weekly/${weeklyNote}]]"]`;
-%>
+parent-goals: ["[[06-ROUTINES/Weekly/<% moment(tp.file.title, "YYYY-MM-DD").format("gggg-[W]ww") %>]]"]
 ---
 # Daily Notes - <% moment(tp.file.title, "YYYY-MM-DD").format("dddd, MMMM D, YYYY") %>
 
 ---
 
-| Direction    | Date                                                                                          | Link                                                                                                                 |
-| ------------ | --------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| 📅 This Week | <% moment(tp.file.title, "YYYY-MM-DD").startOf('week').add(1, 'days').format("YYYY-[W]WW") %> | [[06-ROUTINES/Weekly/<% moment(tp.file.title, "YYYY-MM-DD").startOf('week').add(1, 'days').format("YYYY-[W]WW") %>]] |
-| ◀️ Yesterday | <% moment(tp.file.title, "YYYY-MM-DD").subtract(1, 'days').format("YYYY-MM-DD") %>            | [[06-ROUTINES/Daily/<% moment(tp.file.title, "YYYY-MM-DD").subtract(1, 'days').format("YYYY-MM-DD") %>]]             |
-| ▶️ Tomorrow  | <% moment(tp.file.title, "YYYY-MM-DD").add(1, 'days').format("YYYY-MM-DD") %>                 | [[06-ROUTINES/Daily/<% moment(tp.file.title, "YYYY-MM-DD").add(1, 'days').format("YYYY-MM-DD") %>]]                  |
+| Direction    | Date | Link |
+| ------------ | ---- | ---- |
+| 📅 This Week | <% moment(tp.file.title, "YYYY-MM-DD").format("gggg-[W]ww") %> | [[06-ROUTINES/Weekly/<% moment(tp.file.title, "YYYY-MM-DD").format("gggg-[W]ww") %>]] |
+| ◀️ Yesterday | <% moment(tp.file.title, "YYYY-MM-DD").subtract(1, 'days').format("YYYY-MM-DD") %> | [[06-ROUTINES/Daily/<% moment(tp.file.title, "YYYY-MM-DD").subtract(1, 'days').format("YYYY-MM-DD") %>]] |
+| ▶️ Tomorrow  | <% moment(tp.file.title, "YYYY-MM-DD").add(1, 'days').format("YYYY-MM-DD") %> | [[06-ROUTINES/Daily/<% moment(tp.file.title, "YYYY-MM-DD").add(1, 'days').format("YYYY-MM-DD") %>]] |
+
+> [!abstract] Building on
+> **<% moment(tp.file.title, "YYYY-MM-DD").format("gggg-[W]ww") %>:** `= [[06-ROUTINES/Weekly/<% moment(tp.file.title, "YYYY-MM-DD").format("gggg-[W]ww") %>]].theme` → **<% moment(tp.file.title, "YYYY-MM-DD").format("MMMM") %>:** `= [[06-ROUTINES/Monthly/<% moment(tp.file.title, "YYYY-MM-DD").format("YYYY-MM") %>]].theme`
 
 ---
 ## Notes:
 - 
 
 ---
-## Affirmations:
-> [!tip]-  Affirmations
-> *Read aloud with emotion and belief*
-> ```dataview
-> LIST daily-affirmation
-> FROM "03-RESOURCES/Self-Help"
+## Today:
+
+> [!todo] Todoist — today & overdue
+> ```todoist
+> name: ""
+> filter: "today | overdue"
+> groupBy: project
 > ```
 
----
-## Goals & Tasks:
-
-> [!warning]- Tasks Due Today
+> [!target]- Goals in play (this week + carried over)
 > ```tasks
-> due on <% moment(tp.file.title, "YYYY-MM-DD").format("YYYY-MM-DD") %>
-> sort by priority
-> ```
-
-> [!target]- Weekly Tasks
-> ```dataview
-> TASK
-> FROM "06-ROUTINES/Weekly"
-> WHERE contains(file.name, "<% moment(tp.file.title, "YYYY-MM-DD").format("YYYY-[W]WW") %>")
-> WHERE !completed
-> SORT priority DESC, text ASC
-> ```
-
-> [!info]- Monthly Goals
-> ```dataview
-> TASK
-> FROM "06-ROUTINES/Monthly"
-> WHERE contains(file.name, "<% moment(tp.file.title, "YYYY-MM-DD").format("YYYY-MM") %>")
-> WHERE !completed
-> SORT priority DESC, text ASC
-> ```
-
-> [!goal]- Goal Context
-> ```dataview
-> LIST primary-focus
-> FROM "06-ROUTINES/Monthly"  
-> WHERE contains(file.name, "<% moment(tp.file.title, "YYYY-MM-DD").format("YYYY-MM") %>")
+> preset goal_view
+> (path includes 06-ROUTINES/Weekly/<% moment(tp.file.title, 'YYYY-MM-DD').format('gggg-[W]ww') %>.md) OR (path includes 06-ROUTINES/Weekly/<% moment(tp.file.title, 'YYYY-MM-DD').subtract(1, 'week').format('gggg-[W]ww') %>.md) OR ((due after 2026-11-28) AND (due before <% moment(tp.file.title, 'YYYY-MM-DD').add(1, 'day').format('YYYY-MM-DD') %>))
 > ```
 
 ---
-## Projects Overview:
+## Affirmations:
+> [!tip]- Definite Statement
+> *Read aloud with emotion and belief*
+> ![[00-DEFINITE STATEMENT#Definite Statement]]
 
-> [!abstract]-  Today's Active Projects
-> ```dataview
-> LIST
-> FROM "01-PROJECTS"
-> WHERE !contains(file.folder, "COMPLETED") AND !contains(file.folder, "ARCHIVE")
-> WHERE startswith(file.name, "00-") AND file.name != "00-PROJECTS"
-> GROUP BY file.folder
-> SORT file.mtime DESC
-> ```
-
-> [!abstract]- Current Project Focus Areas
-> ```dataview
-> TABLE WITHOUT ID
->   file.link as "Project",
->   tags as "Type",
->   created as "Started"
-> FROM "01-PROJECTS"
-> //WHERE contains(tags, "screenwriting") OR contains(tags, "wedding") OR 
-> //contains(tags,"certification")
-> WHERE !contains(file.folder, "COMPLETED")
-> SORT created DESC
-> LIMIT 10
-> ```
-
+---
+## Projects:
 > [!abstract]- Recent Project Activity
 > ```dataview
 > TABLE 
@@ -114,8 +66,8 @@ tR += `["[[06-ROUTINES/Weekly/${weeklyNote}]]"]`;
 
 ---
 ## End of Day Review:
-> [!success]- Completed
+> [!success]- Completed today (vault)
 > ```tasks
-> done on <% moment(tp.file.title, "YYYY-MM-DD").format("YYYY-MM-DD") %>
-> sort by done
+> preset done_view
+> done on <% moment(tp.file.title, 'YYYY-MM-DD').format('YYYY-MM-DD') %>
 > ```
